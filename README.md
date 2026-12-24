@@ -10,7 +10,7 @@ The application is deployed on Render.
 
 | Component | URL |
 |---|---|
-| Frontend | [ADD YOUR FRONTEND URL] |
+| Frontend | https://helpdesk-ui-aca7.onrender.com |
 | Backend API | https://helpdesk-api-cm0h.onrender.com |
 | AI Service | https://helpdesk-ai-whuw.onrender.com |
 
