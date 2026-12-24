@@ -1,60 +1,284 @@
-# Helpdesk, all three parts
+# Helpdesk Ticketing System
 
-What is in this tree:
+A full-stack helpdesk ticketing application built with React, TypeScript, C# and ASP.NET Core. The application provides ticket management, status filtering, ticket creation and AI-assisted ticket triage.
 
-- `ai/`   the TypeScript AI service from weeks 4 to 6, finished. `server.ts` is yours to write.
-- `api/`  the C# API from weeks 1 to 3, finished. `Services/TriageClient.cs` is yours to write.
-- `ui/`   the ticket list screen from lesson 3.3, ready to run. `src/config.ts` is yours to write.
+The project consists of three independently running services that communicate through REST APIs.
 
-Ports: AI service 5179, API 5080, interface 5173.
+## Live Demo
 
-The API is started on 5080 rather than the .NET default of 5000 on purpose. On macOS
-the AirPlay Receiver in Control Center listens on port 5000, so `dotnet run` cannot
-bind to it and a curl to 5000 gets a 403 from AirPlay instead of your API.
+The application is deployed on Render.
 
-Prerequisites on a clean machine: Node.js 20 or newer and the .NET 8 SDK.
+| Component | URL |
+|---|---|
+| Frontend | [ADD YOUR FRONTEND URL] |
+| Backend API | https://helpdesk-api-cm0h.onrender.com |
+| AI Service | https://helpdesk-ai-whuw.onrender.com |
 
-## Run it outside the platform
+The frontend provides an interface for viewing tickets, filtering by status and closing open tickets.
 
-Copy the tree to your machine, then one terminal per part:
+The backend manages ticket operations and communicates with the AI service to obtain suggested urgency levels.
 
-```bash
-cd ai && npm install && npm start
-cd api && dotnet run --urls http://localhost:5080
-cd ui && npm install && npm run dev
+## Features
+
+- View all support tickets.
+- Filter tickets by All, Open and Closed status.
+- Close open tickets.
+- Create tickets through the API.
+- AI-assisted ticket urgency classification.
+- Automatic fallback when the AI service is unavailable.
+- REST API communication between services.
+- Environment-based configuration.
+- CORS configuration for frontend and backend communication.
+
+## Technologies Used
+
+**Frontend**
+- React
+- TypeScript
+- Vite
+- JavaScript
+- HTML and CSS
+
+**Backend**
+- C#
+- ASP.NET Core Web API
+- REST APIs
+
+**AI Service**
+- TypeScript
+- Node.js
+- HTTP endpoints
+- Simulated AI triage logic
+
+**Deployment and Tools**
+- Docker
+- Render
+- Git
+- GitHub
+- npm
+
+## Project Structure
+
+```text
+helpdesk-ticketing-system/
+│
+├── ai/
+│   ├── server.ts
+│   ├── package.json
+│   └── ...
+│
+├── api/
+│   ├── Controllers/
+│   ├── Models/
+│   ├── Services/
+│   ├── Program.cs
+│   ├── Dockerfile
+│   └── ...
+│
+├── ui/
+│   ├── src/
+│   ├── package.json
+│   └── ...
+│
+├── render.yaml
+├── RUN.md
+└── README.md
 ```
 
-The interface is the ticket list from lesson 3.3 in a small Vite project. Every request
-it makes starts from `API_BASE_URL` in `src/config.ts`, so write that file first.
-Vite serves the page on 5173. Open http://localhost:5173 and you should see the tickets.
+## Running the Project Locally
 
-## Why the API lets the page in (CORS)
+### Prerequisites
 
-The page comes from port 5173 and the API listens on 5080. To a browser those are two
-different sites, and by default it will not let a page read answers from another site.
-CORS (cross-origin resource sharing) is how the API says which sites may call it.
+Install the following before running the application:
 
-`api/Program.cs` already allows http://localhost:5173. If you serve the interface from
-anywhere else, start the API with `UI_ORIGIN` set to that address, for example
-`UI_ORIGIN=https://helpdesk.example.com dotnet run --urls http://localhost:5080`.
-Without it, the browser console shows a CORS error and the list never loads.
+- Node.js 20 or newer
+- .NET 8 SDK
+- Git
 
-## Check the seam
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Aliz275/helpdesk-ticketing-system.git
+cd helpdesk-ticketing-system
+```
+
+### 2. Start the AI service
+
+Open a terminal:
+
+```bash
+cd ai
+npm install
+npm start
+```
+
+The AI service runs on:
+
+```text
+http://localhost:5179
+```
+
+### 3. Start the backend API
+
+Open a second terminal from the project root:
+
+```bash
+cd api
+dotnet run --urls http://localhost:5080
+```
+
+The ASP.NET Core API runs on:
+
+```text
+http://localhost:5080
+```
+
+The API uses port 5080 instead of the default port 5000 because macOS AirPlay Receiver can use port 5000, potentially preventing the API from binding to that port.
+
+### 4. Start the frontend
+
+Open a third terminal from the project root:
+
+```bash
+cd ui
+npm install
+npm run dev
+```
+
+The React frontend runs on:
+
+```text
+http://localhost:5173
+```
+
+Open the following address in your browser:
+
+http://localhost:5173
+
+You should see the Helpdesk ticket list.
+
+## API Endpoints
+
+The backend exposes endpoints for ticket management.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/tickets` | Retrieve all tickets |
+| POST | `/api/tickets` | Create a new ticket |
+| Other ticket actions | See API controllers | Additional ticket operations |
+
+The API returns ticket information in JSON format.
+
+### Example: Retrieve all tickets
+
+```http
+GET /api/tickets
+```
+
+### Example: Create a ticket
+
+```http
+POST /api/tickets
+Content-Type: application/json
+```
+
+Request body:
+
+```json
+{
+  "customerId": 1,
+  "subject": "Cannot log in",
+  "body": "Password reset email never arrives."
+}
+```
+
+The API creates the ticket and attempts to obtain an AI-generated urgency suggestion.
+
+## AI Triage Integration
+
+The AI service provides a `/triage` endpoint.
+
+It accepts a POST request containing a ticket subject and description.
+
+Example request:
+
+```http
+POST /triage
+Content-Type: application/json
+```
+
+Request body:
+
+```json
+{
+  "subject": "Cannot log in",
+  "body": "Password reset email never arrives."
+}
+```
+
+Example response:
+
+```json
+{
+  "urgency": "high",
+  "topic": "account_access",
+  "needsHuman": true
+}
+```
+
+The API communicates with the AI service through the `TRIAGE_URL` environment variable.
+
+When a ticket is created, the API requests an urgency suggestion and returns it as part of the ticket response through `suggestedUrgency`.
+
+**Note:** The current implementation uses simulated AI triage logic rather than a real external LLM.
+
+### Fallback handling
+
+The application includes fallback handling when the AI service is unavailable.
+
+If the AI service fails or does not respond, the API can still create the ticket without an AI suggestion.
+
+In this situation, `suggestedUrgency` can be `null`.
+
+## CORS Configuration
+
+The frontend and backend run on different origins, so Cross-Origin Resource Sharing (CORS) is required.
+
+For local development, the API allows:
+
+```text
+http://localhost:5173
+```
+
+For deployment, the API uses the `UI_ORIGIN` environment variable to allow requests from the deployed frontend.
+
+This allows the browser-based frontend to communicate with the backend API.
+
+## Testing
+
+### Test the AI service locally
 
 ```bash
 curl -X POST http://localhost:5179/triage \
   -H "Content-Type: application/json" \
   -d '{"subject":"Cannot log in","body":"Reset email never arrives"}'
+```
 
+### Test the backend API locally
+
+```bash
+curl http://localhost:5080/api/tickets
+```
+
+### Create a ticket locally
+
+```bash
 curl -X POST http://localhost:5080/api/tickets \
   -H "Content-Type: application/json" \
   -d '{"customerId":1,"subject":"Cannot log in","body":"Reset email never arrives"}'
 ```
 
-The first returns `{ "urgency": ..., "topic": ..., "needsHuman": ... }`. The second
-returns the created ticket with `suggestedUrgency` filled in.
-
-To check that the API lets the page in, ask it the question the browser asks first:
+### Test CORS locally
 
 ```bash
 curl -i -X OPTIONS http://localhost:5080/api/tickets \
@@ -62,13 +286,66 @@ curl -i -X OPTIONS http://localhost:5080/api/tickets \
   -H "Access-Control-Request-Method: GET"
 ```
 
-The reply should include `Access-Control-Allow-Origin: http://localhost:5173`.
+The response should include:
 
-Now stop the AI service and create a ticket again. It must still be created, with
-`suggestedUrgency` null. That is the fallback from week 4 doing its job.
+```text
+Access-Control-Allow-Origin: http://localhost:5173
+```
 
-## RUN.md
+### Test AI fallback
 
-`RUN.md` is the handover. Write the same steps there in order, with the port each
-part uses and what you expect to see after each step. That file is what you give
-the next person.
+Stop the AI service and create another ticket through the API.
+
+The ticket should still be created successfully, with `suggestedUrgency` set to `null` if AI triage is unavailable.
+
+## Deployment
+
+The application is deployed using [Render](https://render.com/) and configured through a Render Blueprint.
+
+The deployment configuration is defined in:
+
+```text
+render.yaml
+```
+
+The Blueprint creates three services:
+
+| Service | Render Type | Purpose |
+|---|---|---|
+| `helpdesk-ui` | Static Site | React frontend |
+| `helpdesk-api` | Docker Web Service | ASP.NET Core API |
+| `helpdesk-ai` | Node Web Service | AI triage service |
+
+### Deployment branch
+
+```text
+aliz275-online-deployment
+```
+
+The deployment configuration uses environment variables to connect the services:
+
+- `VITE_API_BASE_URL` – Backend API URL used by the frontend.
+- `UI_ORIGIN` – Frontend origin allowed by the API.
+- `TRIAGE_URL` – AI service URL used by the API.
+
+### Deployment limitations
+
+The application currently uses Render's free services.
+
+Some limitations include:
+
+- Free web services can sleep after periods of inactivity.
+- The first request after inactivity may take longer while a service starts.
+- Tickets are stored in memory and may be lost when the API restarts or spins down.
+- The AI service uses simulated triage logic rather than an external AI model.
+- Authentication, persistent database storage and production-level security features are not currently implemented.
+
+This deployment is intended as a portfolio demonstration and learning project, rather than a production-ready ticketing platform.
+
+## Additional Documentation
+
+See [`RUN.md`](RUN.md) for the local setup and handover instructions, including the commands needed to start all three services.
+
+## Author
+
+Developed as a full-stack software development project using React, TypeScript, C#, ASP.NET Core and Node.js.
