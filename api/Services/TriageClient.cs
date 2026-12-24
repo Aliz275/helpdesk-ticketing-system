@@ -8,9 +8,25 @@ public class TriageClient
 {
     private readonly HttpClient _http;
 
-    private readonly string _url =
-        Environment.GetEnvironmentVariable("TRIAGE_URL")
-        ?? "http://localhost:5179/triage";
+    private readonly string _url = GetTriageUrl();
+
+    private static string GetTriageUrl()
+    {
+        var url = Environment.GetEnvironmentVariable("TRIAGE_URL");
+        if (!string.IsNullOrWhiteSpace(url))
+        {
+            var endpoint = new UriBuilder(url);
+            var path = endpoint.Path.TrimEnd('/');
+            if (!path.EndsWith("/triage", StringComparison.OrdinalIgnoreCase))
+            {
+                endpoint.Path = $"{path}/triage";
+            }
+
+            return endpoint.Uri.AbsoluteUri;
+        }
+
+        return "http://localhost:5179/triage";
+    }
 
     public TriageClient(HttpClient http)
     {

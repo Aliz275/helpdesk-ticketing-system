@@ -69,6 +69,7 @@ app.post("/triage", async (req: Request, res: Response) => {
   }
 });
 
-// Start the AI service on port 5179.
-app.listen(5179, () => console.log("ai service on 5179"));
+// Render supplies PORT; locally the service keeps its usual port.
+const port = Number(process.env.PORT ?? 5179);
+app.listen(port, "0.0.0.0", () => console.log(`ai service on ${port}`));
 

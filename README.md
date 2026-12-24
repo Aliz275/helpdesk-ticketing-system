@@ -129,6 +129,25 @@ dotnet run --urls http://localhost:5080
 
 The ASP.NET Core API runs on:
 
+## Deploy to Render
+
+The root `render.yaml` defines the free Static Site UI and free Web Services for
+the API and AI as one Render Blueprint. Push this repository to GitHub, then in Render choose **New**
+> **Blueprint**, connect the repository, and apply the Blueprint. Render builds
+and deploys all three services; the UI is the public entry point, and the API
+calls the AI service through its public HTTPS URL. The AI `/triage` endpoint is
+public and does not have authentication.
+
+The Blueprint uses the service names `helpdesk-ui`, `helpdesk-api`, and
+`helpdesk-ai`. If you change a name, update the matching service references in
+`render.yaml`. The API's Dockerfile listens on port 10000; the AI service uses
+Render's assigned `PORT`.
+
+This is a demo deployment, not persistent ticket storage: the API keeps tickets
+in memory, so changes disappear when the API restarts or redeploys. The AI
+service also uses the repository's fake LLM client rather than a hosted model.
+
+## Why the API lets the page in (CORS)
 ```text
 http://localhost:5080
 ```
