@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: helpdesk-ui
+    runtime: static
+    rootDir: ui
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          name: helpdesk-api
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+
+  - type: web
+    name: helpdesk-api
+    runtime: docker
+    plan: free
+    region: oregon
+    dockerfilePath: api/Dockerfile
+    dockerContext: api
+    healthCheckPath: /api/tickets
+    envVars:
+      - key: UI_ORIGIN
+        fromService:
+          name: helpdesk-ui
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: TRIAGE_URL
+        fromService:
+          name: helpdesk-ai
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+
+  - type: web
+    name: helpdesk-ai
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: ai
+    buildCommand: npm ci
+    startCommand: npm start
